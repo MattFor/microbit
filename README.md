@@ -1,0 +1,58 @@
+# Microbit
+
+[![CI](https://github.com/MattFor/microbit/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/microbit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Firmware for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for coding agents.
+
+## Features
+
+- Accept the oldest waiting agent prompt with one button, whichever window has focus.
+- Switch the audio output with the other button.
+- Show agent states and Claude usage gauges on the 5x5 display.
+- Run the second board on batteries, linked to the first by radio.
+- Show effects drawn on the PC, so the boards hold no effect code.
+
+## Requirements
+
+- Two micro:bit V1 boards with MicroPython 1.0.1 (no f-strings).
+- The `bitdeck` host daemon. It lives outside this repo.
+- Python 3 for the tests.
+
+## Install
+
+```sh
+git clone git@github.com:MattFor/microbit.git
+bitdeck flash   # writes deck.py as main.py, plus dio.py and dloop.py, to every board on USB
+```
+
+Stop the daemon before you flash.
+
+## Usage
+
+- `A+B` switches between effects and the panel. Hold `A+B` to turn the display off or on.
+- Panel: `A` switches the audio output, `B` accepts the waiting prompt, hold `B` scrolls what is waiting.
+- Effects: `A` and `B` pick the next and previous effect.
+
+### Files
+
+- `deck.py`: `main.py`, a stub that loads the other two. A V1 compiles each module on the device.
+- `dio.py`: serial and radio link to the PC, pictures and button presses.
+- `dloop.py`: buttons, drawing and the main loop.
+- `fx.py`: the older effects firmware that ran on the board alone.
+
+## Building
+
+```sh
+python3 test_deck.py   # runs the firmware against a fake micro:bit
+```
+
+Keep the firmware free of f-strings and `:=`. The board has about 9 KB of free RAM.
+
+## Contributing
+
+Run `ruff format .`, `ruff check .` and the tests before you push.
+
+## License
+
+MIT, see [LICENSE](LICENSE). By [MattFor](https://github.com/MattFor).
