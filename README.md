@@ -9,8 +9,9 @@ Firmware for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for 
 
 - Accept the oldest waiting agent prompt with one button, whichever window has focus.
 - Switch the audio output with the other button.
-- Show agent states and Claude usage gauges on the 5x5 display.
-- Run the second board on batteries, linked to the first by radio.
+- Show each agent and its subagents as a column on the 5x5 display.
+- Show one usage gauge: Claude's, or that of the busiest agent (Codex, Copilot or Antigravity) when Claude is idle or used up. Its last LED blinks faster over the last 5%.
+- Run the second board on batteries, linked to the first by radio. Unplugged, it switches to the panel by itself.
 - Show effects drawn on the PC, so the boards hold no effect code.
 
 ## Requirements
@@ -30,8 +31,8 @@ Stop the daemon before you flash.
 
 ## Usage
 
-- `A+B` switches between effects and the panel. Hold `A+B` to turn the display off or on.
-- Panel: `A` switches the audio output, `B` accepts the waiting prompt, hold `B` scrolls what is waiting.
+- `A+B` switches between effects and the panel. Each board keeps one choice for USB power and one for batteries, also after a reset. Hold `A+B` to turn the display off or on.
+- Panel: `A` switches the audio output, `B` accepts the waiting prompt, hold `B` scrolls what is waiting (or every usage limit).
 - Effects: `A` and `B` pick the next and previous effect.
 
 ### Files

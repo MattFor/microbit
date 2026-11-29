@@ -36,30 +36,42 @@ def draw(pic, t, now, blink):
 		display.clear()
 		display.set_pixel(2, 2, 3)  # no PC
 		return
-	dim = blink and now // 300 % 2
 	for i in range(25):
 		v = int(pic[i])
-		display.set_pixel(i % 5, i // 5, 2 if v == 9 and dim else v)
+		if v == 9 and blink:
+			p = 50 * (10 - dio.fast) if i > 19 and dio.fast else 300  # bottom row: faster near a limit
+			if now // p % 2:
+				v = 2
+		display.set_pixel(i % 5, i // 5, v)
 
 
 def run():
 	radio.config(length=64, group=23, channel=83)
 	radio.on()
 	print('bitdeck up, free', gc.mem_free())
-	mode, on = 0, True
+	modes, on = [0, 1], True  # 1 = panel; plugged in, on batteries. A+B flips the current one, kept in flash
+	try:
+		with open('mode') as f:
+			m = f.read()
+		modes = [int(m[0]), int(m[1])]
+	except Exception:
+		pass
 	while True:
 		now = running_time()
 		btn = buttons(now)
 		awake = dio.poll(now, btn is not None)
 		if not awake:
 			btn = None  # remote asleep: the first press only wakes it
-		shows_panel = mode == 1 or (dio.arm and now - dio.seen_t < 10000)
+		r = 0 if dio.usb else 1
+		shows_panel = modes[r] or (dio.arm and now - dio.seen_t < 10000)
 		if btn == 'H':
 			on = not on
 		elif btn == 'X':
-			mode ^= 1
+			modes[r] ^= 1
+			with open('mode', 'w') as f:
+				f.write(str(modes[0]) + str(modes[1]))
 		elif btn and on and shows_panel:
-			if not (btn == 'B' and mode == 0 and now - dio.arm_t < 1000):  # a prompt just took over the effects
+			if not (btn == 'B' and not modes[r] and now - dio.arm_t < 1000):  # a prompt just took over the effects
 				dio.press(btn)
 		elif btn in ('A', 'B') and on:
 			dio.press('N' if btn == 'A' else 'P')  # next / previous effect, on the PC

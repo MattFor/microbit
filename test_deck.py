@@ -1,6 +1,8 @@
 # Runs the firmware (deck.py + dio.py + dloop.py) on the PC against a fake micro:bit: clock, buttons,
 # display, serial, radio. python3 test_deck.py
 import builtins
+import io
+import itertools
 import os
 import re
 import sys
@@ -28,6 +30,7 @@ class Board:
 		self.radio_on, self.bad_radio, self.crashes = False, 0, 0
 		self.held = {'a': [], 'b': []}  # (start, end) windows
 		self.pix, self.state = [0] * 25, 'clear'
+		self.files = {}  # the board's flash file system
 
 	def at(self, t, fn):
 		self.events.append((t, fn))
@@ -129,14 +132,28 @@ class Board:
 		for name in ('dio', 'dloop'):
 			sys.modules.pop(name, None)
 		sys.modules.update(self.modules())
-		real_print = builtins.print
+		real_print, real_open, files = builtins.print, builtins.open, self.files
+
+		class File(io.StringIO):
+			def __init__(self, name, mode='r'):
+				self.key, self.w = name, 'w' in mode
+				if not self.w and name not in files:
+					raise OSError(name)
+				super().__init__('' if self.w else files[name])
+
+			def close(self):
+				if self.w:
+					files[self.key] = self.getvalue()
+				super().close()
+
 		builtins.print = lambda *a: self.printed.append((self.t, ' '.join(map(str, a))))
+		builtins.open = File
 		try:
 			exec(compile(SRC['deck.py'], 'deck.py', 'exec'), {})  # the test runs the firmware
 		except Stop:
 			pass
 		finally:
-			builtins.print = real_print
+			builtins.print, builtins.open = real_print, real_open
 		assert not self.crashes, [p for t, p in self.printed if 'crashed' in p]
 		return self
 
@@ -151,8 +168,8 @@ PANEL = '9510000000' + '80000' + '88400' + '50000'
 FX = '1234567890' * 2 + '01234'
 
 
-def frame(seq='a', res='-', cue='-', arm='0', panel=PANEL):
-	return f'F{panel}{seq}{res}{cue}{arm}'
+def frame(seq='a', res='-', cue='-', arm='0', panel=PANEL, fast='0'):
+	return f'F{panel}{seq}{res}{cue}{arm}{fast}'
 
 
 def host(bd, schedule, every=500, via='uart', fx=True):
@@ -232,6 +249,7 @@ def test_remote_effect_buttons():
 	bd = Board(8000)
 	host(bd, [(0, {}), (3000, {'seq': 'b'})], via='radio')
 	bd.press('b', 500)  # wakes
+	bd.press('ab', 1000)  # on batteries the panel is the default: to the effects
 	bd.press('a', 2000)
 	bd.run()
 	assert {m for t, m in bd.sent} == {'Na'}, bd.sent
@@ -248,8 +266,7 @@ def test_remote_sleeps():
 
 def test_remote_no_pc():
 	bd = Board(15000)
-	bd.press('b', 1000)  # wakes
-	bd.press('ab', 2000)  # to the panel
+	bd.press('b', 1000)  # wakes; on batteries it shows the panel
 	bd.press('b', 12000)
 	bd.run()
 	assert bd.last_shown(11000) == '00000:00000:00300:00000:00000', bd.last_shown(11000)
@@ -280,7 +297,47 @@ def test_wired_board_without_daemon_shows_no_pc():
 	bd = Board(60000)
 	host(bd, [(0, {}), (5000, None)])  # daemon stops after 5 s: no effects without it
 	bd.run()
-	assert bd.last_shown(60000) == '00000:00000:00300:00000:00000', bd.last_shown(60000)
+	assert bd.last_shown(20000) == '00000:00000:00300:00000:00000', bd.last_shown(20000)
+	assert bd.last_shown(60000) == 'clear', 'without the PC it sleeps like a remote'
+
+
+def test_unplug_shows_panel_and_replug_effects():
+	bd = Board(30000)
+	host(bd, [(0, {}), (5000, None), (20000, {})])  # serial: plugged in, out at 5 s, back at 20 s
+	host(bd, [(0, None), (5000, {})], via='radio')  # the other board's relay
+	bd.run()
+	assert bd.last_shown(4900) == '12345:67890:12345:67890:01234', 'plugged in: effects'
+	assert bd.last_shown(15000)[6:] == '00000:80000:88400:50000', bd.last_shown(15000)
+	assert bd.last_shown(30000) == '12345:67890:12345:67890:01234', 'plugged back in: effects'
+	assert bd.bad_radio == 0
+
+
+def test_mode_is_kept_per_role_in_flash():
+	bd = Board(6000)
+	host(bd, [(0, {})])
+	bd.press('ab', 1000)  # plugged in: to the panel
+	bd.run()
+	assert bd.files == {'mode': '11'}, bd.files
+	again = Board(3000)
+	again.files = bd.files
+	host(again, [(0, {})])
+	again.run()
+	assert again.last_shown(3000)[6:] == '00000:80000:88400:50000', 'a reset keeps the panel'
+
+
+def test_bottom_row_blinks_faster_near_a_limit():
+	def toggles(fast):
+		"""How often the top-left pixel and the last gauge pixel change in 2 s."""
+		bd = Board(3000)
+		host(bd, [(0, {'panel': '9' + '0' * 22 + '90', 'fast': fast})])
+		bd.press('ab', 500)
+		bd.run()
+		snaps = [s for t, s in bd.shown if t > 1000 and s[0] in '29']
+		return [sum(a[i] != b[i] for a, b in itertools.pairwise(snaps)) for i in (0, -2)]
+
+	top, slow = toggles('1')
+	top9, quick = toggles('9')
+	assert top == top9 and quick > 3 * slow > 0, (top, slow, top9, quick)
 
 
 if __name__ == '__main__':
