@@ -66,7 +66,7 @@ def run():
 		dio.resend(now)
 		if now < dio.note_t:
 			pass
-		elif not on or now >= dio.wake_t and not (dio.usb or dio.arm):
+		elif not on or (now >= dio.wake_t and not (dio.usb or dio.arm)):
 			display.clear()
 		elif shows_panel:
 			draw(dio.frame, dio.seen_t, now, True)

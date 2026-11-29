@@ -132,7 +132,7 @@ class Board:
 		real_print = builtins.print
 		builtins.print = lambda *a: self.printed.append((self.t, ' '.join(map(str, a))))
 		try:
-			exec(compile(SRC['deck.py'], 'deck.py', 'exec'), {})  # noqa: S102 the test runs the firmware
+			exec(compile(SRC['deck.py'], 'deck.py', 'exec'), {})  # the test runs the firmware
 		except Stop:
 			pass
 		finally:

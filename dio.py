@@ -91,7 +91,7 @@ def poll(now, woke):
 			ln, ubuf = ubuf.split(b'\n', 1)
 			try:
 				handle(str(ln, 'ascii').strip(), True)
-			except Exception:  # noqa: BLE001, S110 a bad line must not drop the board into the REPL
+			except Exception:  # a bad line must not drop the board into the REPL
 				pass
 		if len(ubuf) > 160:
 			ubuf = b''
@@ -106,7 +106,7 @@ def poll(now, woke):
 	while radio_on:
 		try:
 			m = radio.receive()
-		except Exception:  # noqa: BLE001, S112 a corrupt packet raises; skip it
+		except Exception:  # a corrupt packet raises; skip it
 			continue
 		if not m:
 			break
