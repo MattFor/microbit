@@ -63,7 +63,9 @@ def run():
 		if not awake:
 			btn = None  # remote asleep: the first press only wakes it
 		r = 0 if dio.usb else 1
-		shows_panel = modes[r] or (dio.arm and now - dio.seen_t < 10000)
+		shows_panel = modes[r] or (
+			dio.arm and now - dio.arm_t < 10000 and now - dio.seen_t < 10000
+		)  # a new prompt: 10 s
 		if btn == 'H':
 			on = not on
 		elif btn == 'X':

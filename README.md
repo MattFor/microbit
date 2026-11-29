@@ -27,7 +27,7 @@ git clone git@github.com:MattFor/microbit.git
 bitdeck flash   # writes deck.py as main.py, plus dio.py and dloop.py, to every board on USB
 ```
 
-Stop the daemon before you flash.
+Stop the daemon before you flash. `bitdeck put` writes only `dio.py` and `dloop.py` over serial and keeps each board's saved `A+B` choices.
 
 ## Usage
 

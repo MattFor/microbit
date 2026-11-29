@@ -214,6 +214,14 @@ def test_wired():
 	assert bd.bad_radio == 0
 
 
+def test_prompt_takes_over_the_effects_for_10_s():
+	bd = Board(25000)
+	host(bd, [(0, {}), (2000, {'arm': '1'})])  # the prompt stays
+	bd.run()
+	assert bd.last_shown(6000).startswith(('95100', '25100')), bd.last_shown(6000)
+	assert bd.last_shown(25000) == '12345:67890:12345:67890:01234', 'back to the effects'
+
+
 def test_wired_panel_blinks():
 	bd = Board(3000)
 	host(bd, [(0, {})])
