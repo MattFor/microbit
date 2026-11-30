@@ -10,10 +10,10 @@ Firmware for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for 
 - Accept the oldest waiting agent prompt with one button, whichever window has focus.
 - Switch the audio output with the other button.
 - Show every agent and subagent on the 5x5 display, with more rows when there are more of them. In the rows left over, each tool call falls as a drop and piles up under the agent that made it.
-- With no agent at work, show CPU, RAM, GPU and heat as bars in the free rows. After 10 minutes away from a terminal or editor, the idle agents give way to the bars too.
+- On the desk board, show CPU, RAM, GPU and heat as bars in the free rows when no agent works. After 10 minutes away from a terminal or editor, the idle agents give way to the bars too.
 - Show one usage gauge: Claude's, or that of the busiest agent (Codex, Copilot or Antigravity) when Claude is idle or used up. Its last LED blinks faster over the last 5%.
-- Run the second board on batteries, linked to the first by radio. Unplugged, it switches to the panel by itself.
-- Show effects drawn on the PC, so the boards hold no effect code.
+- Run the second board on batteries, linked to the first by radio. Unplugged, it switches to the panel by itself and always shows the agents.
+- Show 12 effects drawn on the PC, so the boards hold no effect code. The fire grows with CPU load, and a spectrum follows whatever the PC plays.
 
 ## Requirements
 
@@ -39,7 +39,7 @@ Stop the daemon before you flash. `bitdeck put` writes only `dio.py` and `dloop.
 ### Files
 
 - `deck.py`: `main.py`, a stub that loads the other two. A V1 compiles each module on the device.
-- `dio.py`: serial and radio link to the PC, pictures and button presses.
+- `dio.py`: serial and radio link to the PC, pictures and button presses. The wired board shows `F` lines and relays `G` lines to the board on batteries.
 - `dloop.py`: buttons, drawing and the main loop.
 - `fx.py`: the older effects firmware that ran on the board alone.
 

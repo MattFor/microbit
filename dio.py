@@ -48,11 +48,13 @@ def handle(ln, wired_line):
 		if wired_line and radio_on:
 			radio.send(ln)
 		fx, fx_t = ln[1:26], now
+	elif k == 'G':
+		if wired_line and radio_on:
+			radio.send('F' + ln[1:])  # the panel for the board on the move
 	elif k == 'F':
 		if wired_line:
 			host_t = now
 			set_radio(True)
-			radio.send(ln)
 		mine = 'YN' if now - host_t < 3000 else 'yn'
 		if ln[26] != seq:
 			seq = ln[26]

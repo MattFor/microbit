@@ -165,6 +165,7 @@ class Board:
 
 
 PANEL = '9510000000' + '80000' + '88400' + '50000'
+AWAY = '9510000000' + '00000' + '00000' + '50000'  # the G line: what the board on the move shows
 FX = '1234567890' * 2 + '01234'
 
 
@@ -178,6 +179,8 @@ def host(bd, schedule, every=500, via='uart', fx=True):
 	def tick(t):
 		kw = [k for s, k in schedule if s <= t][-1]
 		lines = [] if kw is None else [frame(**kw)] + (['E' + FX] if fx else [])
+		if kw is not None and via == 'uart':
+			lines.append('G' + frame(**dict(kw, panel=AWAY))[1:])
 		for ln in lines:
 			if via == 'uart':
 				bd.uart_in += (ln + '\r\n').encode()  # as the daemon sends them
@@ -209,7 +212,8 @@ def test_wired():
 	assert bd.last_shown(900) == '12345:67890:12345:67890:01234', 'effects come from the PC, 9 does not blink'
 	assert bd.last_shown(3000).startswith('95100:00000:80000'), 'the prompt shows the panel over the effects'
 	assert bd.last_shown(4700) == 'YES', bd.last_shown(4700)
-	assert any(m.startswith('F') for t, m in bd.sent) and any(m.startswith('E') for t, m in bd.sent), 'relayed by radio'
+	assert any(m.startswith('E') for t, m in bd.sent), 'effects relayed by radio'
+	assert {m[1:26] for t, m in bd.sent if m[0] == 'F'} == {AWAY}, 'the G line goes out as F, the F line stays'
 	assert bd.last_shown(12000) == 'clear', bd.last_shown(12000)
 	assert bd.bad_radio == 0
 
