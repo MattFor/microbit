@@ -13,6 +13,7 @@ Firmware for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for 
 - On the desk board, show CPU, RAM, GPU and heat as bars in the free rows when no agent works. After 10 minutes away from a terminal or editor, the idle agents give way to the bars too.
 - Show one usage gauge: Claude's, or that of the busiest agent (Codex, Copilot or Antigravity) when Claude is idle or used up. Its last LED blinks faster over the last 5%.
 - Run the second board on batteries, linked to the first by radio. Unplugged, it switches to the panel by itself and always shows the agents.
+- While you are away from the PC, beep the board on batteries for agents, desktop and browser notifications, and long builds that end.
 - Show 12 effects drawn on the PC, so the boards hold no effect code. The fire grows with CPU load, and a spectrum follows whatever the PC plays.
 
 ## Requirements
