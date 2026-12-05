@@ -35,7 +35,7 @@ Stop the daemon before you flash. `bitdeck put` writes only `dio.py` and `dloop.
 ## Usage
 
 - `A+B` switches between effects and the panel. Each board keeps one choice for USB power and one for batteries, also after a reset. Hold `A+B` to turn the display off or on.
-- Panel: `A` switches the audio output, `B` accepts the waiting prompt, hold `B` scrolls what is waiting (or every usage limit).
+- Panel: `A` switches the audio output, `B` accepts the waiting prompt, hold `B` scrolls what is waiting (or every usage limit). Only a board on USB accepts. On batteries, `B` comes by radio, which any micro:bit in range could fake, so it shows a cross.
 - Effects: `A` and `B` pick the next and previous effect.
 
 ### Files
