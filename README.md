@@ -14,7 +14,8 @@ Firmware for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for 
 - Show one usage gauge: Claude's, or that of the busiest agent (Codex, Copilot or Antigravity) when Claude is idle or used up. Its last LED blinks faster over the last 5%.
 - Run the second board on batteries, linked to the first by radio. Unplugged, it switches to the panel by itself and always shows the agents.
 - While you are away from the PC, beep the board on batteries for agents, desktop and browser notifications, and long builds that end.
-- Show 44 effects drawn on the PC, so the boards hold no effect code. Each board shuffles them and plays every one before any comes back. They include self-playing games (snake, falling blocks, paddles, bricks, a maze), fireworks, a scrolling clock, fire that grows with CPU load, and a spectrum that follows whatever the PC plays.
+- Show 61 effects drawn on the PC, so the boards hold no effect code. Each board shuffles them and plays every one before any comes back. They include self-playing games (snake, falling blocks, paddles, bricks, a maze), fireworks, clocks, gauges, and a spectrum that follows whatever the PC plays.
+- Let the effects follow the PC. Each one runs alone, and most also react to CPU, GPU, RAM, heat, network and disk traffic, typing or the mouse. Ants, fireflies and planets stand for the agents, and tool calls drop rain or start new streams. An agent that finishes or asks, a notification, a long build or a usage limit flashes over any effect on both boards.
 
 ## Requirements
 
