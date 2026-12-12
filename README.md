@@ -5,6 +5,8 @@
 
 Firmware for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for coding agents.
 
+<!-- TODO: put a photo of both boards here, the desk board on the panel and the battery board beside it. -->
+
 ## Features
 
 - Accept the oldest waiting agent prompt with one button, whichever window has focus.
