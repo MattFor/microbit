@@ -50,3 +50,6 @@ jobs:
 
       - name: Firmware tests
         run: python test_deck.py
+
+      - name: Daemon selftest
+        run: python bitdeck --selftest

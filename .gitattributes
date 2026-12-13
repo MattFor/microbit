@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.gif binary
+
+# Personal settings for the daemon (git-crypt; key on the PC only).
+/private/** filter=git-crypt diff=git-crypt -text
