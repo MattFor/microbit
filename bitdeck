@@ -77,6 +77,7 @@ import array
 import contextlib
 import ctypes
 import fcntl
+import fnmatch
 import glob
 import io
 import itertools
@@ -108,7 +109,8 @@ FPS = 20
 # Lines end in \r\n: a board stranded at the REPL then runs each one and shows its prompt, which read()
 # spots and answers with a serial break (DAPLink resets the board). Control keys typed into a REPL that is
 # flooded with lines get lost; the break does not.
-PORTS = os.environ.get('BITDECK_PORTS', '/dev/serial/by-id/usb-ARM_DAPLink_CMSIS-DAP_*-if01')
+# any DAPLink version: newer ones may name the vendor, product and interface differently
+PORTS = os.environ.get('BITDECK_PORTS', '/dev/serial/by-id/usb-*CMSIS-DAP*')
 TMUX = ['tmux', *shlex.split(os.environ.get('BITDECK_TMUX', ''))]  # tests point this at a private server
 TICK = 0.5
 ANSI = re.compile(r'\x1b\[[0-9;?]*[A-Za-z]')
@@ -3132,6 +3134,8 @@ def selftest():
 	assert pick({'C': 50, 'P': 100}, [{'letter': 'P', 'state': 'work'}]) == ('C', 50), 'a used-up agent never pins it'
 	assert pick({}, busy_c) is None
 	assert strip('# c\nx = 1  # c\n\n  y = "a"\n') == 'x = 1\n  y = "a"\n'
+	for name in ('usb-ARM_DAPLink_CMSIS-DAP_99-if01', 'usb-Arm_BBC_micro:bit_CMSIS-DAP_99-if02'):
+		assert 'BITDECK_PORTS' in os.environ or fnmatch.fnmatch('/dev/serial/by-id/' + name, PORTS), name
 	d = Deck()
 	d.cue(True, 'discord')
 	assert d.cues == 0, 'at the PC: no beep'
