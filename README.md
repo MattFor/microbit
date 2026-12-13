@@ -1,6 +1,7 @@
 # Microbit
 
 [![CI](https://github.com/MattFor/microbit/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/microbit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/MattFor/microbit)](https://github.com/MattFor/microbit/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Firmware and PC daemon for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for coding agents.
