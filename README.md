@@ -5,7 +5,7 @@
 
 Firmware for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for coding agents.
 
-<!-- TODO: put a photo of both boards here, the desk board on the panel and the battery board beside it. -->
+![Two micro:bit V1 boards on a desk: the left showing the agent panel and usage gauge, the right playing an effect](docs/images/bitdeck.gif)
 
 ## Features
 
