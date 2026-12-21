@@ -22,7 +22,7 @@ This is a personal project, built for one PC. Only part of it works on other mac
 
 - Two micro:bit V1 boards with MicroPython 1.0.1, and `uflash`.
 - Linux with X11, Python 3.11 or later, tmux (the agents must run in tmux panes), `pactl`, `parec` and `xdotool`.
-- Not public: `agent-top` (the agent list), `claude-usage` (Claude's limit), `audio-toggle` (the `A` button) and `claude-notify` (agent events). Without them, the agent rows and the gauge stay empty. The effects, the system bars and the prompt accept still work.
+- From other repos: [`agent-top`](https://github.com/MattFor/agent-top) (the agent list) and `claude-usage` from [agent-tools](https://github.com/MattFor/agent-tools) (Claude's limit). Not public: `audio-toggle` (the `A` button) and `claude-notify` (agent events). Without them, the agent rows and the gauge stay empty. The effects, the system bars and the prompt accept still work.
 
 ## Install
 
