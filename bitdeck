@@ -168,7 +168,8 @@ def prompt(raw):
 	tail = '\n'.join(lines)
 	bottom = '\n'.join(lines[-4:])
 	if lines[-1].strip().startswith('Esc to cancel') and re.search(r'^\s*❯ 1\. Yes\s*$', tail, re.MULTILINE):
-		m = re.search(r'Do you want to (.+?)\?', tail)
+		# the last question right above its options: the command box over it can hold the same words
+		m = re.search(r'(?s:.*)Do you want to (.+?)\?\s*\n\s*❯ 1\. Yes', tail)
 		cmd = re.search(r'╌\n\s*(.+)', tail)
 		return 'claude', (m.group(1) if m and m.group(1) != 'proceed' else cmd.group(1) if cmd else '')
 	if 'Press enter to confirm or esc to cancel' in bottom and re.search(
@@ -2917,7 +2918,9 @@ class Deck:
 			with self.lock:
 				self.fxs[path].shift(1 if c == 'N' else -1)
 		else:
-			self.write(path, 'T{}{}\r\n'.format('r' if remote else 'w', self.describe(remote)))
+			# a control byte (Ctrl-C) would stop the board's program
+			text = re.sub(r'[\x00-\x1f\x7f]', ' ', self.describe(remote))
+			self.write(path, 'T{}{}\r\n'.format('r' if remote else 'w', text))
 		self.bump(res.lower() if remote else res)
 		self.refresh()
 		self.write(path, self.line()[0])
@@ -3044,6 +3047,10 @@ def selftest():
 	assert prompt(claude) == ('claude', 'date > stamp.txt'), prompt(claude)
 	write = ' Create file\n x/notes.txt\n╌╌╌\n  1 hi\n╌╌╌\n Do you want to create notes.txt?\n ❯ 1. Yes\n   3. No\n\n Esc to cancel · Tab to amend\n'
 	assert prompt(write) == ('claude', 'create notes.txt')
+	spoof = claude.replace('date > stamp.txt', 'echo "Do you want to list files?"; date')
+	assert prompt(spoof) == ('claude', 'echo "Do you want to list files?"; date'), prompt(spoof)
+	spoof = write.replace('  1 hi\n', '  Do you want to list files?\n  ❯ 1. Yes\n')
+	assert prompt(spoof) == ('claude', 'create notes.txt'), prompt(spoof)
 	plan = ' Would you like to proceed?\n\n   ❯ 1. Yes, and use auto mode\n     2. Yes, manually approve edits\n\n   ctrl+g to edit\n'
 	ask = 'Do you prefer tea or coffee?\n\n❯ 1. Tea\n  2. Coffee\n\nEnter to select · ↑/↓ to navigate · Esc to cancel\n'
 	quoted = claude + '────\n❯ \n────\n  ⏸ manual mode on · ? for shortcuts\n'  # a transcript showing a prompt

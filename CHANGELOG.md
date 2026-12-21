@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The board shows the question that the agent really asks. Before, a command that held the words "Do you want to …?" could show another action.
+- A control character in a command no longer stops the program on the board.
+
 ## [1.0.1] - 20:30 CET 13-12-2026
 
 ### Fixed
