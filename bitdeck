@@ -186,20 +186,35 @@ def prompt(raw):
 	return None
 
 
+def _claude_dirs():
+	base = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(HOME, '.claude')
+	out = [base]
+	raw = os.environ.get('AGENT_ACCOUNTS_DIR')
+	root = os.path.expanduser(raw) if raw else os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(HOME, '.config'), 'agent-accounts')
+	croot = os.path.join(root, 'claude')
+	if os.path.isdir(croot):
+		for entry in sorted(os.listdir(croot)):
+			d = os.path.join(croot, entry)
+			if not entry.startswith('.') and entry != 'default' and os.path.isdir(d) and d not in out:
+				out.append(d)
+	return out
+
+
 def claude_waiting():
 	"""(tmux socket, pane) of every Claude session showing a permission prompt."""
 	out = set()
-	for f in glob.glob(os.path.join(HOME, '.claude/sessions/*.json')):
-		try:
-			with open(f) as fh:
-				d = json.load(fh)
-			if d.get('status') != 'waiting' or d.get('waitingFor') != 'permission prompt':
-				continue
-			with open(f'/proc/{int(d["pid"])}/environ') as fh:
-				env = dict(kv.split('=', 1) for kv in fh.read().split('\0') if '=' in kv)
-			out.add((env.get('TMUX', '').split(',')[0], env.get('TMUX_PANE')))
-		except (OSError, ValueError, KeyError, TypeError):
-			pass
+	for cdir in _claude_dirs():
+		for f in glob.glob(os.path.join(cdir, 'sessions', '*.json')):
+			try:
+				with open(f) as fh:
+					d = json.load(fh)
+				if d.get('status') != 'waiting' or d.get('waitingFor') != 'permission prompt':
+					continue
+				with open(f'/proc/{int(d["pid"])}/environ') as fh:
+					env = dict(kv.split('=', 1) for kv in fh.read().split('\0') if '=' in kv)
+				out.add((env.get('TMUX', '').split(',')[0], env.get('TMUX_PANE')))
+			except (OSError, ValueError, KeyError, TypeError):
+				pass
 	return out
 
 
@@ -247,12 +262,24 @@ def gauge(pct, track):
 	return ''.join(str(max(track, round(min(1, max(0, (pct - 25 * i) / 25)) * 8))) for i in range(4)), 0
 
 
-def claude_pct(u):
-	"""Claude's binding limit in percent from `claude-usage --json`, or None."""
+def _claude_pct_one(u):
+	if not isinstance(u, dict) or 'error' in u:
+		return None
 	# model-scoped limits (e.g. Fable at 100%) leave the other models running: not counted
 	c = [x.get('percent') for x in u.get('limits') or [] if not x.get('scope')]
 	c += [(u.get(k) or {}).get('utilization') for k in ('five_hour', 'seven_day')]
 	return max((x for x in c if x is not None), default=None)
+
+
+def claude_pct(u):
+	"""Claude's binding limit in percent from `claude-usage [--all] --json`, or None.
+	With multiple accounts, returns the lowest binding limit across signed-in accounts (effective headroom)."""
+	if not isinstance(u, dict):
+		return None
+	if any(k in u for k in ('limits', 'five_hour', 'seven_day')):
+		return _claude_pct_one(u)
+	vals = [p for v in u.values() if (p := _claude_pct_one(v)) is not None]
+	return min(vals) if vals else None
 
 
 def agy_pct(d):
@@ -2764,7 +2791,8 @@ class Deck:
 						self.lims[k] = max(i[1] for i in items)
 			except (ValueError, KeyError, TypeError):
 				pass
-		if (out := self.bg('claude-usage --json', 300)) is not None:
+		usage_cmd = 'claude-usage --all --json' if len(_claude_dirs()) > 1 else 'claude-usage --json'
+		if (out := self.bg(usage_cmd, 300)) is not None:
 			try:
 				if (c := claude_pct(json.loads(out))) is not None:
 					self.lims['C'] = c
