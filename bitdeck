@@ -190,7 +190,11 @@ def _claude_dirs():
 	base = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(HOME, '.claude')
 	out = [base]
 	raw = os.environ.get('AGENT_ACCOUNTS_DIR')
-	root = os.path.expanduser(raw) if raw else os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(HOME, '.config'), 'agent-accounts')
+	root = (
+		os.path.expanduser(raw)
+		if raw
+		else os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(HOME, '.config'), 'agent-accounts')
+	)
 	croot = os.path.join(root, 'claude')
 	if os.path.isdir(croot):
 		for entry in sorted(os.listdir(croot)):
