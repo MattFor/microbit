@@ -3,6 +3,9 @@
 [![CI](https://github.com/MattFor/microbit/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/microbit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/MattFor/microbit)](https://github.com/MattFor/microbit/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![|](https://img.shields.io/badge/-6e7681?style=flat)
+[![Discord](https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/T2yNra8A9x)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/mattfor)
 
 Firmware and PC daemon for bitdeck, two BBC micro:bit V1 boards that work as a desk panel for coding agents.
 
